@@ -16,33 +16,21 @@ namespace Projekat
             HttpListener listener = new HttpListener();
             listener.Prefixes.Add($"http://localhost:8080/");
             listener.Start();
-            Console.WriteLine("Server je pokrenut");
-            Console.WriteLine($"http://localhost:8080/");
+            Logger.Log("Server je pokrenut");
+            Logger.Log($"http://localhost:8080/");
 
             Thread graceful = new Thread(() =>
             {
-                Console.WriteLine("Za graceful shutdown pritisnite taster 'q'.");
+                Logger.Log("Shutdown: Press Q.");
                 while (listener.IsListening)
                 {
-                    if (Console.KeyAvailable)
-                    {
-                        var key = Console.ReadKey(intercept: true);
-                        if (key.Key == ConsoleKey.Q)
+                        if (Console.ReadKey(true).Key == ConsoleKey.Q)
                         {
                             listener.Stop();
-                            break;
                         }
-                        else
-                        {
-                            Console.WriteLine("Nepoznat unos.");
-                        }
-                    }
-                    else
-                    {
-                        Thread.Sleep(50);
-                    }
                 }
             });
+            graceful.IsBackground = true;
             graceful.Start();
 
             while (true)
@@ -95,7 +83,7 @@ namespace Projekat
                     context.Response.OutputStream.Write(buff, 0, buff.Length);
                     context.Response.OutputStream.Close();
                     context.Response.Close();
-                    Console.WriteLine($"Slika {query} nije pronadjena.");
+                    Logger.Log($"Slika {query} nije pronadjena.");
                     return;
                 }
 
@@ -110,7 +98,7 @@ namespace Projekat
             context.Response.OutputStream.Write(buffer, 0, buffer.Length);
             context.Response.OutputStream.Close();
             context.Response.Close();
-            Console.WriteLine("Zahtev je uspesno obradjen! [memory: " + Program.cache.Count + "/" + Program.cache.maxSize + "]");
+            Logger.Log("Zahtev je uspesno obradjen! [memory: " + Program.cache.Count + "/" + Program.cache.maxSize + "]");
         }
     }
 }
